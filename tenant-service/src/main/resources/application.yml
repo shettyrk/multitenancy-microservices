@@ -1,0 +1,44 @@
+server:
+  port: 8085  # Moved from 8080 — API Gateway now owns 8080 as the single entry point
+              # Clients must NOT call this directly; use the gateway instead
+
+spring:
+  application:
+    name: tenant-service
+
+  # Tenant-service uses a SINGLE dedicated database (the registry itself)
+  # This is NOT a multi-tenant database — it stores METADATA about all tenants
+  datasource:
+    url: jdbc:mysql://localhost:3306/tenant_registry?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: TenantRegistryPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    hibernate:
+      ddl-auto: update   # Creates/updates the tenants table automatically
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+
+  # Disable multi-tenant auto-configuration — this service doesn't need it
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+
+logging:
+  level:
+    com.multitenancy.tenant: DEBUG
+    org.hibernate.SQL: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

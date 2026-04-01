@@ -1,0 +1,72 @@
+server:
+  port: 8080  # Gateway owns port 8080 — the single external entry point
+
+spring:
+  application:
+    name: api-gateway
+
+  # Disable Spring Cloud Gateway's default route discovery
+  # We define all routes explicitly in GatewayConfig.java
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:*"
+              - "http://127.0.0.1:*"
+            allowedMethods:
+              - GET
+              - POST
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - X-Gateway-Source
+
+      # Global timeout settings for downstream service calls
+      httpclient:
+        connect-timeout: 5000    # 5 seconds to establish connection
+        response-timeout: 30s    # 30 seconds to receive response
+
+      # Default filters applied to ALL routes
+      default-filters:
+        # Add a request header identifying the gateway (useful for downstream logging)
+        - AddRequestHeader=X-Gateway-Source, api-gateway
+        # Preserve the original Host header from the client
+        - PreserveHostHeader
+
+# Downstream service URLs
+# Override in Docker with environment variables:
+#   SERVICES_TENANT-SERVICE_URL: http://tenant-service:8085
+services:
+  tenant-service:
+    url: http://localhost:8085
+  user-service:
+    url: http://localhost:8081
+  product-service:
+    url: http://localhost:8082
+  order-service:
+    url: http://localhost:8083
+
+logging:
+  level:
+    com.multitenancy.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO       # Set to DEBUG for full gateway trace
+    org.springframework.cloud.gateway.route: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, gateway
+  endpoint:
+    gateway:
+      enabled: true   # Exposes /actuator/gateway/routes for route inspection

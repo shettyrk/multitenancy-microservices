@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.multitenancy</groupId>
+        <artifactId>parent-project</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>api-gateway</artifactId>
+    <packaging>jar</packaging>
+    <name>API Gateway</name>
+    <description>
+        Minimal API Gateway — single entry point for all microservices.
+        Responsibilities:
+          1. Centralized X-Tenant-ID header validation (before any service is hit)
+          2. Route /api/users/**    → user-service
+          3. Route /api/products/** → product-service
+          4. Route /api/orders/**   → order-service
+          5. Route /api/tenants/**  → tenant-service (no tenant header required)
+
+        Uses Spring Cloud Gateway (WebFlux-based) — the standard Spring choice.
+        No reactive code written by us; routing + filtering is all config/annotation-driven.
+    </description>
+
+    <dependencies>
+
+        <!--
+            Spring Cloud Gateway (WebFlux-based).
+            IMPORTANT: Do NOT add spring-boot-starter-web here.
+            Gateway uses Netty (reactive) and is incompatible with servlet-based web.
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+
+        <!-- Actuator for health checks -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

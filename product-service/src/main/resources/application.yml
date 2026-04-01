@@ -1,0 +1,24 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: product-service
+  jpa:
+    open-in-view: false
+
+tenant:
+  service:
+    url: http://localhost:8085
+
+logging:
+  level:
+    com.multitenancy.product: DEBUG
+    com.multitenancy.common: DEBUG
+    org.hibernate.SQL: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

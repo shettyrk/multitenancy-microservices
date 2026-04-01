@@ -1,0 +1,33 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+
+  # NO datasource configuration here!
+  # DataSource is provided dynamically by TenantDataSourceRouter based on X-Tenant-ID header.
+  # Spring Boot's DataSource auto-config is excluded in UserServiceApplication.java
+
+  # JPA settings are configured in UserJpaConfig.java
+  # We only keep these for informational / IDE completion purposes
+  jpa:
+    open-in-view: false  # Prevent OpenSessionInView anti-pattern
+
+# Tenant service URL — used by TenantServiceClient (Feign) to fetch DB configs
+tenant:
+  service:
+    url: http://localhost:8085
+
+logging:
+  level:
+    com.multitenancy.user: DEBUG
+    com.multitenancy.common: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
